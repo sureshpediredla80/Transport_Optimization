@@ -94,7 +94,7 @@ def create_app(*, run_lifespan: bool = True) -> FastAPI:
             loc = ".".join(str(part) for part in err.get("loc", []))
             errors.append({"field": loc, "message": err.get("msg", "Invalid value")})
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             content=_error_payload("REQUEST_VALIDATION_ERROR", "Invalid request payload or parameters.", {"errors": errors}),
         )
 

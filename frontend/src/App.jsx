@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import { theme } from './theme'
 import AppShell from './layout/AppShell'
+import LandingPage from './pages/LandingPage'
 import OverviewPage from './pages/OverviewPage'
 import ForecastingPage from './pages/ForecastingPage'
 import FleetAllocationPage from './pages/FleetAllocationPage'
@@ -23,15 +24,24 @@ const PAGES = {
 }
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState(true)
   const [activePage, setActivePage] = useState('overview')
   const ActiveComponent = PAGES[activePage] || OverviewPage
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <AppShell activePage={activePage} onNavigate={setActivePage}>
-        <ActiveComponent />
-      </AppShell>
+      {showLanding ? (
+        <LandingPage onEnterDashboard={() => setShowLanding(false)} />
+      ) : (
+        <AppShell
+          activePage={activePage}
+          onNavigate={setActivePage}
+          onBackToLanding={() => setShowLanding(true)}
+        >
+          <ActiveComponent />
+        </AppShell>
+      )}
     </ThemeProvider>
   )
 }

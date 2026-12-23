@@ -304,7 +304,6 @@ class DemandForecaster:
             ws = start_window_min + step * window_width_min
             if ws >= 1440:
                 break
-
             step_rows = []
             for meta in series_meta:
                 lags = meta["lags"]

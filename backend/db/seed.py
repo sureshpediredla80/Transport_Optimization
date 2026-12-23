@@ -220,6 +220,142 @@ SEED_BUSES: list[dict] = [
     ],
 ]
 
+# ── Expand datasets to 200-250 unique, non-empty rows while preserving existing entries ──
+_EXTRA_LOCALITIES = [
+    "Rajajinagar", "Basavanagudi", "Vijayanagar", "Kengeri", "Yelahanka",
+    "RT Nagar", "Banaswadi", "Kalyan Nagar", "Hennur", "Horamavu",
+    "TC Palya", "Hoodi", "Kadugodi", "Varthur", "Sarjapur",
+    "Bommanahalli", "Begur", "Bannerghatta", "Arekere", "Gottigere",
+    "Konanakunte", "Uttarahalli", "Nagarbhavi", "Kengeri Satellite", "Peenya",
+    "Jalahalli", "Dasarahalli", "Vidyaranyapura", "Sahakarnagar", "Jakku",
+    "Thanisandra", "Nagavara", "Lingarajapuram", "Cox Town", "Frazer Town",
+    "Shivajinagar", "Ulsoor", "Richmond Circle", "Lalbagh", "Wilson Garden",
+    "Adugodi", "Madiwala", "Ejipura", "Agara", "Iblur",
+    "Kadubeesanahalli", "Devarabeesanahalli", "Mahadevapura", "CV Raman Nagar", "Jeevanbheema Nagar",
+    "HAL 2nd Stage", "Murugeshpalya", "Kundalahalli", "Brookefield", "AECS Layout",
+    "Channasandra", "Ramamurthy Nagar", "Vijinapura", "Tin Factory", "Benniganahalli",
+    "Seshadripuram", "Sadashivanagar", "Mathikere", "Gokula", "Nandini Layout",
+    "Mahalakshmi Layout", "Srirampura", "Chamarajpet", "Kalasipalyam", "KR Market",
+    "Chickpet", "Gandhi Nagar", "Cubbon Park", "Vidhana Soudha", "Vasanth Nagar",
+    "Cunningham Road", "Benson Town", "JC Nagar", "Gangenahalli", "Sanjaynagar",
+    "Dollars Colony", "BEL Circle", "MS Palya", "Singapura", "Attur",
+    "Kogilu", "Bagalur", "Budigere", "Hoskote", "Anekal",
+    "Chandapura", "Bommasandra", "Hebbagodi", "Singasandra", "Kudlu Gate",
+    "Haralur", "Kasavanahalli", "Carmelaram", "Panathur", "Gunjur",
+]
+_STOP_SUFFIXES = [
+    "Main Bus Stand", "Metro Gate", "Junction", "Cross", "Circle",
+    "Tech Park", "Market", "Hospital", "Depot", "Terminal",
+]
+_ZONE_CYCLE = ["residential", "commercial", "transit_hub", "industrial", "campus", "hospital"]
+_COLOR_CYCLE = ["#0284c7", "#059669", "#6366f1", "#d97706", "#db2777", "#0891b2", "#4f46e5", "#0d9488"]
+
+
+def _expand_seed_catalog() -> None:
+    """Deterministically expand stops (220), routes (205), and buses (220) without duplicates or empty fields."""
+    if len(SEED_STOPS) >= 200:
+        return
+
+    rng_geo = np.random.default_rng(101)
+    used_codes = {s[0] for s in SEED_STOPS}
+    used_names = {s[1] for s in SEED_STOPS}
+
+    idx = 1
+    while len(SEED_STOPS) < 220:
+        loc = _EXTRA_LOCALITIES[(idx - 1) % len(_EXTRA_LOCALITIES)]
+        suf = _STOP_SUFFIXES[((idx - 1) // len(_EXTRA_LOCALITIES)) % len(_STOP_SUFFIXES)]
+        code = f"ST-BLR-{idx:03d}"
+        name = f"{loc} {suf}"
+        if name in used_names:
+            name = f"{loc} {suf} Phase {(idx % 4) + 1}"
+        if code not in used_codes and name not in used_names:
+            lat = round(float(rng_geo.uniform(12.84, 13.08)), 5)
+            lon = round(float(rng_geo.uniform(77.49, 77.76)), 5)
+            zone = _ZONE_CYCLE[idx % len(_ZONE_CYCLE)]
+            is_depot = idx % 35 == 0
+            SEED_STOPS.append((code, name, lat, lon, zone, is_depot))
+            used_codes.add(code)
+            used_names.add(name)
+        idx += 1
+
+    all_stop_codes = [s[0] for s in SEED_STOPS]
+    used_route_codes = {r["route_code"] for r in SEED_ROUTES}
+    r_num = 7
+    while len(SEED_ROUTES) < 205:
+        rcode = f"R{r_num}"
+        if rcode not in used_route_codes:
+            n_stops = 4 + (r_num % 3)  # 4 to 6 unique stops per route
+            start_i = (r_num * 7) % len(all_stop_codes)
+            step = 1 + (r_num % 5)
+            seq_stops: list[str] = []
+            offset = 0
+            while len(seq_stops) < n_stops:
+                cand = all_stop_codes[(start_i + offset * step) % len(all_stop_codes)]
+                if cand not in seq_stops:
+                    seq_stops.append(cand)
+                offset += 1
+            is_circ = r_num % 10 == 0
+            if is_circ:
+                seq_stops.append(seq_stops[0])
+            origin_name = SEED_STOPS[all_stop_codes.index(seq_stops[0])][1].split()[0]
+            dest_name = SEED_STOPS[all_stop_codes.index(seq_stops[-1])][1].split()[0]
+            if origin_name == dest_name:
+                dest_name = "Loop"
+            SEED_ROUTES.append(
+                {
+                    "route_code": rcode,
+                    "name": f"{origin_name} – {dest_name} Corridor {r_num}",
+                    "description": f"Scheduled urban transit corridor {rcode} serving {n_stops} stops.",
+                    "color_hex": _COLOR_CYCLE[r_num % len(_COLOR_CYCLE)],
+                    "is_circular": is_circ,
+                    "min_headway_min": 6 + (r_num % 5) * 2,
+                    "max_headway_min": 20 + (r_num % 4) * 5,
+                    "stops": seq_stops,
+                }
+            )
+            used_route_codes.add(rcode)
+        r_num += 1
+
+    depot_codes = [s[0] for s in SEED_STOPS if s[5]] or ["ST-MAJ", "ST-WFD", "ST-BSK"]
+    all_route_codes = [r["route_code"] for r in SEED_ROUTES]
+    used_bus_codes = {b["bus_code"] for b in SEED_BUSES}
+    vtype_specs = [
+        ("standard", 50, 36, 46.0, 850.0, 380.0),
+        ("ev_bus", 40, 30, 28.0, 45.0, 220.0),
+        ("minibus", 24, 18, 24.0, 480.0, 280.0),
+        ("shuttle", 16, 14, 18.0, 320.0, 240.0),
+    ]
+    b_num = 1
+    while len(SEED_BUSES) < 250:
+        bcode = f"BUS-CTY-{b_num:03d}"
+        if bcode not in used_bus_codes:
+            vt, cap, seated, cost, co2, rng_km = vtype_specs[b_num % len(vtype_specs)]
+            r_idx = (b_num - 1) % len(all_route_codes)
+            allowed = sorted({
+                all_route_codes[(r_idx + k) % len(all_route_codes)]
+                for k in range(8)
+            })
+            status = "maintenance" if b_num % 40 == 0 else ("reserve" if b_num % 15 == 0 else "active")
+            SEED_BUSES.append(
+                {
+                    "bus_code": bcode,
+                    "vehicle_type": vt,
+                    "capacity": cap,
+                    "seated_capacity": seated,
+                    "depot": depot_codes[b_num % len(depot_codes)],
+                    "routes": allowed,
+                    "status": status,
+                    "cost": cost,
+                    "co2": co2,
+                    "range_km": rng_km,
+                }
+            )
+            used_bus_codes.add(bcode)
+        b_num += 1
+
+
+_expand_seed_catalog()
+
 SEED_SCENARIOS: list[dict] = [
     {
         "name": "Normal Operations",
@@ -399,14 +535,13 @@ def seed_database(db: Session, *, reset: bool = False, days: int = 14, seed: int
                 route_to_buses[rc].append(b)
     db.flush()
 
-    # 4. Baseline schedules (06:00–22:00 every 25–35 min per route)
+    # 4. Baseline schedules (at least 1 scheduled trip per route, ~220-250 baseline trips)
     trip_idx = 1
     for rcode, r in route_objs.items():
         candidates = route_to_buses[rcode] or [b for b in bus_objs if b.status == "active"][:2]
-        headway = 20 if rcode in ("R1", "R2") else (25 if rcode in ("R3", "R6") else 30)
-        dep = 360  # 06:00
-        i = 0
-        while dep <= 1320:  # 22:00
+        n_trips = 3 if rcode in ("R1", "R2", "R3", "R4", "R5", "R6") else 1
+        for i in range(n_trips):
+            dep = 480.0 + (i * 45.0) + ((trip_idx % 4) * 10.0)
             assigned = candidates[i % len(candidates)]
             db.add(
                 Schedule(
@@ -419,9 +554,7 @@ def seed_database(db: Session, *, reset: bool = False, days: int = 14, seed: int
                     source="imported",
                 )
             )
-            dep += headway
             trip_idx += 1
-            i += 1
     db.flush()
 
     # 5. Built-in scenarios
@@ -437,7 +570,7 @@ def seed_database(db: Session, *, reset: bool = False, days: int = 14, seed: int
         scenario_objs.append(sc)
     db.flush()
 
-    # 6. Historical passenger demand (30-min windows, 06:00–21:30 across `days`)
+    # 6. Historical passenger demand (60-min windows 06:00–21:00 across `days`, 30-min for R1-R6)
     today = date.today()
     demand_rows: list[DemandHistory] = []
     route_base_scale = {"R1": 24.0, "R2": 22.0, "R3": 18.0, "R4": 13.0, "R5": 14.0, "R6": 16.0}
@@ -457,12 +590,13 @@ def seed_database(db: Session, *, reset: bool = False, days: int = 14, seed: int
         event_day = d_offset in (2, 11)
         day_mult = 0.68 if (is_weekend or is_holiday) else 1.0
 
-        for rdata in SEED_ROUTES:
+        for r_idx, rdata in enumerate(SEED_ROUTES):
             rcode = rdata["route_code"]
             r = route_objs[rcode]
-            base_scale = route_base_scale.get(rcode, 15.0)
+            base_scale = route_base_scale.get(rcode, 8.0 + (r_idx % 10))
             unique_stops = list(dict.fromkeys(rdata["stops"]))
-            for ws in range(360, 1320, 30):
+            win_step = 30 if rcode in route_base_scale else 120
+            for ws in range(360, 1320, win_step):
                 hour = ws / 60.0
                 hh, mm = divmod(ws, 60)
                 ts_iso = f"{svc_date.isoformat()}T{hh:02d}:{mm:02d}:00"

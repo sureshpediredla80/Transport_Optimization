@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
 from backend.db.schema import DemandHistory, Route, Stop
@@ -86,7 +86,7 @@ class DemandRepository:
         ).where(*filters)
         total_records, dmin, dmax, n_days, total_pax = self.db.execute(meta_stmt).one()
 
-        hour_expr = (DemandHistory.window_start_min / 60).label("hour")
+        hour_expr = cast(DemandHistory.window_start_min / 60, Integer).label("hour")
         hourly_stmt = (
             select(
                 hour_expr,

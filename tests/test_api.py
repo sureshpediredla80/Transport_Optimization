@@ -31,18 +31,20 @@ def test_dashboard_stats(client):
     r = client.get("/api/v1/dashboard/stats")
     assert r.status_code == 200
     body = r.json()
-    assert body["total_buses"] == 24
-    assert body["total_routes"] == 6
-    assert body["total_stops"] == 25
+    assert body["total_buses"] == 250
+    assert body["total_routes"] == 205
+    assert body["total_stops"] == 220
     assert body["demand_records"] > 0
     assert len(body["hourly_demand"]) > 0
+    hours = [h["hour"] for h in body["hourly_demand"]]
+    assert len(hours) == len(set(hours)), "hourly_demand must not contain duplicate hours"
     assert body["active_alerts_total"] >= 1
 
 
 def test_buses_crud_and_validation(client):
     # List
     buses = client.get("/api/v1/buses").json()
-    assert len(buses) == 24
+    assert len(buses) == 250
 
     # Create
     payload = {
@@ -88,7 +90,7 @@ def test_buses_crud_and_validation(client):
 
 def test_routes_crud_with_haversine(client):
     routes = client.get("/api/v1/routes").json()
-    assert len(routes) == 6
+    assert len(routes) == 205
     assert routes[0]["total_distance_km"] > 5.0
 
     # Create new route using stop codes
@@ -143,7 +145,7 @@ def test_demand_and_allocations_and_map(client):
     s = client.get("/api/v1/demand/summary")
     assert s.status_code == 200
     assert s.json()["total_boardings"] > 0
-    assert len(s.json()["by_route"]) == 6
+    assert len(s.json()["by_route"]) == 205
 
     bulk = client.post(
         "/api/v1/demand/bulk",
@@ -172,5 +174,5 @@ def test_demand_and_allocations_and_map(client):
 
     topo = client.get("/api/v1/map/topology")
     assert topo.status_code == 200
-    assert len(topo.json()["stops"]) == 25
-    assert len(topo.json()["routes"]) == 6
+    assert len(topo.json()["stops"]) == 220
+    assert len(topo.json()["routes"]) == 205

@@ -33,7 +33,7 @@ import {
 import { extractErrorMessage, transitApi } from '../api/client'
 import GlassStatCard from '../components/GlassStatCard'
 import { ErrorBanner, LoadingState, PageHeader } from '../components/PageState'
-import { GLASS_CARD_SX } from '../theme'
+import { GLASS_CARD_SX, TOOLTIP_STYLE } from '../theme'
 
 export default function ForecastingPage() {
   const [routes, setRoutes] = useState([])
@@ -250,13 +250,7 @@ export default function ForecastingPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                         <XAxis dataKey="window_label" stroke="#94a3b8" fontSize={12} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Legend />
                         <Area
                           type="monotone"
@@ -302,13 +296,7 @@ export default function ForecastingPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                         <XAxis dataKey="label" stroke="#94a3b8" fontSize={10} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Legend />
                         <Line type="monotone" dataKey="actual" name="Actual" stroke="#34d399" strokeWidth={2.2} dot={false} />
                         <Line
@@ -339,13 +327,7 @@ export default function ForecastingPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                     <XAxis type="number" stroke="#94a3b8" fontSize={12} />
                     <YAxis dataKey="feature" type="category" width={170} stroke="#94a3b8" fontSize={12} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: 'rgba(15,23,42,0.92)',
-                        border: '1px solid rgba(148,163,184,0.25)',
-                        borderRadius: 10,
-                      }}
-                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} />
                     <Bar dataKey="importance" name="Relative Importance" fill="#a78bfa" radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

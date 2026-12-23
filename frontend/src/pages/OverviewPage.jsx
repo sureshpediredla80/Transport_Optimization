@@ -31,7 +31,7 @@ import {
 import { extractErrorMessage, transitApi } from '../api/client'
 import GlassStatCard from '../components/GlassStatCard'
 import { ErrorBanner, LoadingState, PageHeader } from '../components/PageState'
-import { GLASS_CARD_SX } from '../theme'
+import { GLASS_CARD_SX, TOOLTIP_STYLE } from '../theme'
 
 const SEV_COLOR = { high: 'error', medium: 'warning', low: 'info' }
 
@@ -144,15 +144,9 @@ export default function OverviewPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={stats.hourly_demand}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                        <XAxis dataKey="hour_label" stroke="#94a3b8" fontSize={12} />
-                        <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <XAxis dataKey="hour_label" stroke="#64748b" fontSize={12} />
+                        <YAxis stroke="#64748b" fontSize={12} />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Line
                           type="monotone"
                           dataKey="avg_boardings"
@@ -181,15 +175,9 @@ export default function OverviewPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={stats.route_snapshots}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                        <XAxis dataKey="route_code" stroke="#94a3b8" fontSize={12} />
-                        <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <XAxis dataKey="route_code" stroke="#64748b" fontSize={12} />
+                        <YAxis stroke="#64748b" fontSize={12} />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Bar dataKey="avg_daily_boardings" name="Avg Daily Riders" radius={[8, 8, 0, 0]}>
                           {stats.route_snapshots.map(r => (
                             <Cell key={r.route_code} fill={r.color_hex || '#38bdf8'} />
@@ -221,8 +209,8 @@ export default function OverviewPage() {
                       sx={{
                         p: 1.5,
                         borderRadius: 2,
-                        background: 'rgba(15, 23, 42, 0.5)',
-                        border: '1px solid rgba(148, 163, 184, 0.14)',
+                        background: 'rgba(255, 255, 255, 0.58)',
+                        border: '1px solid rgba(203, 213, 225, 0.7)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',

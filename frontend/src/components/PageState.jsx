@@ -57,9 +57,9 @@ export function ErrorBanner({ error, onRetry }) {
       variant="outlined"
       sx={{
         mb: 2.5,
-        background: 'rgba(127, 29, 29, 0.28)',
+        background: 'rgba(254, 242, 242, 0.85)',
         backdropFilter: 'blur(12px)',
-        borderColor: 'rgba(248, 113, 113, 0.4)',
+        borderColor: 'rgba(248, 113, 113, 0.5)',
       }}
       action={
         onRetry && (

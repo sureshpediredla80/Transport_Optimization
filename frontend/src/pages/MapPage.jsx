@@ -92,8 +92,10 @@ export default function MapPage() {
                   label={`${r.route_code} (${r.total_distance_km} km)`}
                   onClick={() => setSelectedRoute(prev => (prev === r.route_code ? 'ALL' : r.route_code))}
                   sx={{
-                    background: selectedRoute === r.route_code ? `${r.color_hex}44` : 'rgba(15,23,42,0.7)',
+                    background: selectedRoute === r.route_code ? `${r.color_hex}28` : 'rgba(255,255,255,0.75)',
                     border: `1px solid ${r.color_hex}`,
+                    color: 'text.primary',
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 />

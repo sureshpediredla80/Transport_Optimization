@@ -115,7 +115,7 @@ def test_optimize_fleet_api_scenarios(client):
     b1 = r1.json()
     assert b1["status"] in ("optimal", "feasible")
     assert b1["validation"]["feasible"] is True
-    assert len(b1["route_allocations"]) == 6
+    assert len(b1["route_allocations"]) == 205
     assert b1["run_id"] is not None
 
     # Peak surge + breakdown scenario

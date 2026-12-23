@@ -40,7 +40,7 @@ import {
 import { extractErrorMessage, transitApi } from '../api/client'
 import GlassStatCard from '../components/GlassStatCard'
 import { ErrorBanner, LoadingState, PageHeader } from '../components/PageState'
-import { GLASS_CARD_SX } from '../theme'
+import { GLASS_CARD_SX, TOOLTIP_STYLE } from '../theme'
 
 export default function SimulationPage() {
   const [presets, setPresets] = useState([])
@@ -232,13 +232,7 @@ export default function SimulationPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                       <XAxis dataKey="route_code" stroke="#94a3b8" fontSize={12} />
                       <YAxis stroke="#94a3b8" fontSize={12} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: 'rgba(15,23,42,0.92)',
-                          border: '1px solid rgba(148,163,184,0.25)',
-                          borderRadius: 10,
-                        }}
-                      />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
                       <Legend />
                       <Bar dataKey="orig_wait" name="Original Wait (min)" fill="#f87171" radius={[6, 6, 0, 0]} />
                       <Bar dataKey="opt_wait" name="Optimized Wait (min)" fill="#34d399" radius={[6, 6, 0, 0]} />

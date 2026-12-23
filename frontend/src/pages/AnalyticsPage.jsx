@@ -27,7 +27,7 @@ import {
 } from 'recharts'
 import { extractErrorMessage, transitApi } from '../api/client'
 import { ErrorBanner, LoadingState, PageHeader } from '../components/PageState'
-import { GLASS_CARD_SX } from '../theme'
+import { GLASS_CARD_SX, TOOLTIP_STYLE } from '../theme'
 
 export default function AnalyticsPage() {
   const [demandSummary, setDemandSummary] = useState(null)
@@ -92,13 +92,7 @@ export default function AnalyticsPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                         <XAxis dataKey="algorithm" stroke="#94a3b8" fontSize={12} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Legend />
                         <Bar dataKey="mae" name="MAE" fill="#38bdf8" radius={[6, 6, 0, 0]} />
                         <Bar dataKey="rmse" name="RMSE" fill="#a78bfa" radius={[6, 6, 0, 0]} />
@@ -124,13 +118,7 @@ export default function AnalyticsPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
                         <XAxis dataKey="stop_code" stroke="#94a3b8" fontSize={11} />
                         <YAxis stroke="#94a3b8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: 'rgba(15,23,42,0.92)',
-                            border: '1px solid rgba(148,163,184,0.25)',
-                            borderRadius: 10,
-                          }}
-                        />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Bar dataKey="total_boardings" name="Total Boardings" fill="#34d399" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
