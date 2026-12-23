@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Generator
 from typing import Any
 
@@ -44,6 +45,10 @@ SessionLocal = sessionmaker(
 )
 
 
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = False
+
+
 def init_db(target_engine: Engine | None = None) -> None:
     """Create all database tables if they do not exist."""
     from backend.db import schema  # noqa: F401 — ensure models register on Base.metadata
@@ -52,8 +57,26 @@ def init_db(target_engine: Engine | None = None) -> None:
     Base.metadata.create_all(bind=eng)
 
 
+def ensure_db_seeded() -> None:
+    """Idempotent init+seed guard for serverless runtimes that skip ASGI lifespan."""
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED:
+        return
+    with _DB_INIT_LOCK:
+        if _DB_INITIALIZED:
+            return
+        init_db()
+        if _settings.auto_seed:
+            from backend.db.seed import seed_if_empty
+
+            with SessionLocal() as db:
+                seed_if_empty(db)
+        _DB_INITIALIZED = True
+
+
 def get_db() -> Generator[Session, None, None]:
     """FastAPI dependency yielding a scoped SQLAlchemy session."""
+    ensure_db_seeded()
     db = SessionLocal()
     try:
         yield db
