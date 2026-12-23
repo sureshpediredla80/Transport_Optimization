@@ -87,9 +87,14 @@ def train_and_register(
     )
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    artifact_rel = Path("models") / f"demand_{forecaster.algorithm}_{ts}.joblib"
-    artifact_abs = settings.resolved_model_dir.parent / artifact_rel
+    filename = f"demand_{forecaster.algorithm}_{ts}.joblib"
+    artifact_abs = settings.resolved_model_dir / filename
     forecaster.save(artifact_abs)
+    artifact_rel = (
+        Path("models") / filename
+        if settings.resolved_model_dir == (settings.resolved_model_dir.parent / "models")
+        else artifact_abs
+    )
 
     # Mark previous active demand models inactive
     for prev in db.scalars(

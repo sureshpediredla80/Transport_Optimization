@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -38,12 +39,20 @@ class Settings(BaseSettings):
     @property
     def resolved_db_path(self) -> Path:
         p = Path(self.db_path)
-        return p if p.is_absolute() else PROJECT_ROOT / p
+        if p.is_absolute():
+            return p
+        if os.getenv("VERCEL") and self.db_path == "data/smart_transit.db":
+            return Path("/tmp/smart_transit.db")
+        return PROJECT_ROOT / p
 
     @property
     def resolved_model_dir(self) -> Path:
         p = Path(self.model_dir)
-        return p if p.is_absolute() else PROJECT_ROOT / p
+        if p.is_absolute():
+            return p
+        if os.getenv("VERCEL") and self.model_dir == "models":
+            return Path("/tmp/models")
+        return PROJECT_ROOT / p
 
     @property
     def sqlite_url(self) -> str:
