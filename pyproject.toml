@@ -3,6 +3,3 @@ name = "smart-transit"
 version = "1.0.0"
 description = "SMART TRANSIT – AI Powered Public Transport Optimizer"
 requires-python = ">=3.11"
-
-[tool.vercel]
-entrypoint = "backend.main:app"

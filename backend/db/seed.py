@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from datetime import date, timedelta
 
 import numpy as np
@@ -712,7 +713,8 @@ def seed_database(db: Session, *, reset: bool = False, days: int = 14, seed: int
 
 
 def seed_if_empty(db: Session) -> bool:
-    return seed_database(db, reset=False, days=14)
+    days = 3 if os.getenv("VERCEL") else 14
+    return seed_database(db, reset=False, days=days)
 
 
 def main() -> None:

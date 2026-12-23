@@ -14,7 +14,12 @@ import math
 import time
 from typing import Any
 
-from ortools.sat.python import cp_model
+try:
+    from ortools.sat.python import cp_model
+    HAS_ORTOOLS = True
+except ImportError:
+    cp_model = None
+    HAS_ORTOOLS = False
 
 from optimization.models import (
     BusInput,
@@ -285,9 +290,13 @@ def solve_dynamic_fleet_allocation(
     solver_status_label = "optimal"
     optimized_map: dict[str, list[BusInput]] = {r.route_code: [] for r in routes}
 
-    if force_fallback:
+    if force_fallback or not HAS_ORTOOLS:
         used_fallback = True
-        fallback_reason = "Forced fallback mode requested."
+        fallback_reason = (
+            "Forced fallback mode requested."
+            if force_fallback
+            else "Using lightweight demand-proportional allocator (OR-Tools not installed in serverless runtime)."
+        )
         solver_status_label = "fallback_greedy"
         optimized_map = _greedy_fallback_allocate(routes, available_buses)
     else:

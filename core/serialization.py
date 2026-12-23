@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pandas as pd
+
+try:
+    import pandas as pd
+except ImportError:
+    pd = None
 
 
 def make_json_safe(obj: Any) -> Any:
@@ -19,9 +23,9 @@ def make_json_safe(obj: Any) -> Any:
             for k, v in obj.items()
             if not (isinstance(k, str) and k.startswith("_"))
         }
-    if isinstance(obj, pd.DataFrame):
+    if pd is not None and isinstance(obj, pd.DataFrame):
         return make_json_safe(obj.to_dict("records"))
-    if isinstance(obj, pd.Series):
+    if pd is not None and isinstance(obj, pd.Series):
         return make_json_safe(obj.to_dict())
     if isinstance(obj, (list, tuple)):
         return [make_json_safe(v) for v in obj]
@@ -38,7 +42,7 @@ def make_json_safe(obj: Any) -> Any:
         return obj.isoformat()
     if obj is None or isinstance(obj, str):
         return obj
-    if obj is pd.NA or obj is pd.NaT:
+    if pd is not None and (obj is pd.NA or obj is pd.NaT):
         return None
     if isinstance(obj, Path):
         return str(obj)
